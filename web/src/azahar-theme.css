@@ -453,6 +453,73 @@ body { padding:16px; isolation:isolate; }
 .menu-toggle span { flex:none; width:100%; }
 .card h2 { font-size:1rem; font-weight:600; text-transform:none; letter-spacing:normal; }
 
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+  pointer-events: none;
+  animation: intro-splash-exit 700ms ease 6s forwards;
+}
+
+.intro-splash-content {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  opacity: 0;
+  transform: scale(.74);
+  animation: intro-splash-enter 900ms cubic-bezier(.2, .8, .2, 1) 100ms forwards;
+}
+
+.intro-splash-logo {
+  display: block;
+  width: min(360px, 70vw);
+  max-height: 34dvh;
+  object-fit: contain;
+}
+
+.intro-splash-title {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.intro-splash-credit {
+  margin: 0;
+  opacity: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  animation: intro-credit-enter 500ms ease 3s forwards;
+}
+
+@keyframes intro-splash-enter {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-credit-enter {
+  to { opacity: 1; }
+}
+
+@keyframes intro-splash-exit {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (max-width: 420px) {
+  .intro-splash-title { font-size: 1.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-splash { animation-duration: 1ms; }
+  .intro-splash-content { opacity: 1; transform: none; animation: none; }
+  .intro-splash-credit { opacity: 1; animation: none; }
+}
+
 /* Touch look settings (Input widget) and long-press guards. */
 .touch-controls :is(button,.touch-stick) { opacity:var(--tc-opacity,1); -webkit-touch-callout:none; }
 .touch-look-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
