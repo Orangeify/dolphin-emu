@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Dolphin Web · Shubin123</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="./app-icon.svg" />
     <link rel="stylesheet" href="./src/styles.css">
     <link rel="stylesheet" href="./src/azahar-theme.css">
@@ -11,56 +14,15 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <button type="button" class="menu-toggle" id="btn-layout-menu" aria-label="Layout menu" aria-expanded="false" aria-controls="layout-menu"><span></span><span></span><span></span></button>
         <div class="brand">
-          <span class="mark" aria-hidden="true"></span>
           <div>
-            <h1>🎮 Dolphin Web</h1>
             <p id="coreLabel">GameCube / Wii emulator in your browser</p>
           </div>
         </div>
         <div class="topbar-actions">
           <span class="status-pill" id="statusPill">Booting</span>
-          <button class="icon-button" id="overlayToggle" type="button" title="Toggle FPS overlay" aria-pressed="true">FPS</button>
-          <button class="icon-button" id="debugToggle" type="button" title="Toggle diagnostics" aria-expanded="false" aria-controls="debugPanel">DBG</button>
-          <button class="icon-button tip" id="panelToggle" type="button"
-                  data-tip="Show or hide the side panel" aria-expanded="true"
-                  aria-controls="controlPanel" aria-label="Hide side panel">PANEL</button>
-          <button class="icon-button" id="fullscreenButton" type="button" title="Fullscreen" aria-label="Fullscreen">[]</button>
         </div>
       </header>
-
-          <aside class="layout-menu" id="layout-menu" hidden aria-label="Layout menu">
-        <div class="layout-menu-header">
-            <h2>☰ Layout</h2>
-            <button type="button" class="btn btn-secondary layout-menu-close" id="btn-layout-menu-close" aria-label="Close layout menu">✕</button>
-        </div>
-        <div class="speed-control">
-            <label for="layout-widget-width">
-                <span>Widget width</span><output id="layout-widget-width-value">260px</output>
-            </label>
-            <input id="layout-widget-width" type="range" min="200" max="480" step="10" value="260"
-                   aria-label="Minimum widget width">
-        </div>
-        <div class="speed-control">
-            <label for="layout-gap">
-                <span>Spacing</span><output id="layout-gap-value">12px</output>
-            </label>
-            <input id="layout-gap" type="range" min="4" max="28" step="2" value="12" aria-label="Spacing between widgets">
-        </div>
-        <label class="mode-help audio-toggle">
-            <input type="checkbox" id="layout-beside-screen" checked>
-            Place widgets beside the screen when there is room
-        </label>
-        <h3 class="layout-menu-subhead">Widgets</h3>
-        <ul class="layout-widget-list" id="layout-widget-list"></ul>
-        <div class="mode-help">Drag a widget by its title to move it, drag its corner to resize it, or use the buttons here. Double-click a corner to reset that widget's size.</div>
-        <button type="button" class="btn btn-primary" id="btn-layout-reset" style="margin-top:10px;">↺ Reset to default layout</button>
-        <button type="button" class="btn btn-secondary" id="resetAllButton" style="margin-top:10px;">Reset all settings &amp; layout</button>
-        <p class="mode-help">Resetting settings restarts the emulator. Cached games and save states are kept.</p>
-    </aside>
-    <div class="layout-menu-backdrop" id="layout-menu-backdrop" hidden></div>
-
 
       <main class="workspace main-layout">
         <section class="play-area canvas-panel" aria-label="Emulator">
@@ -103,53 +65,48 @@
               </div>
             </div>
             <div class="crt-footer">
-              <span class="power-light"></span>
-              <div class="transport" aria-label="Playback controls">
-                <label class="file-button tip" data-tip="Open a GameCube disc image">
-                  <span class="glyph" aria-hidden="true">&#x23CF;</span>
-                  <span class="btn-text">Open disc</span>
-                  <input id="romInput" type="file" accept=".iso,.gcm,.rvz,.wbfs,.wad,.dol,.elf">
-                </label>
-                <button id="runButton" class="tip" type="button" data-tip="Pause or resume emulation" aria-label="Pause">
-                  <span class="glyph" aria-hidden="true">&#x23F8;</span>
+              <div class="transport" aria-label="Emulator controls">
+                <div class="transport-group transport-left" aria-label="Playback controls">
+                <button id="openDiscButton" class="tip" type="button" data-popup-target="open-disc" data-tip="Open disc" aria-label="Open disc">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M20 16.5v2A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-2"/></svg>
                 </button>
-                <button id="resetButton" class="tip" type="button" data-tip="Reset the console" aria-label="Reset">
-                  <span class="glyph" aria-hidden="true">&#x21BB;</span>
+                <button id="resetButton" class="tip" type="button" data-tip="Reset the console" aria-label="Reset console">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 1-2.34-5.66L20 9"/></svg>
+                </button>
+                <button id="runButton" class="tip" type="button" data-tip="Pause or resume emulation" aria-label="Pause">
+                  <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></span>
+                </button>
+                <button id="saveButton" class="tip" type="button" data-tip="Save state to the selected slot" aria-label="Save state" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                </button>
+                </div>
+                <span class="transport-sep" aria-hidden="true"></span>
+                <div class="transport-group transport-right" aria-label="Widgets and audio">
+                <button id="saveStatesButton" class="tip" type="button" data-popup-target="save-states" data-tip="Save states" aria-label="Open save states">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8l-6-6H6a2 2 0 0 0-2 2"/><path d="M14 2v6h6"/><path d="M2 7h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path d="M6 7v5h4V7"/></svg>
+                </button>
+                <button id="inputSettingsButton" class="tip" type="button" data-popup-target="input" data-tip="Input settings" aria-label="Open input settings">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h4m-2-2v4m7-1h.01M18 10h.01"/><path d="M7 6h10a4 4 0 0 1 3.9 3.1l1 4.2A3 3 0 0 1 17 16.5l-2.2-1.5H9.2L7 16.5a3 3 0 0 1-4.9-3.2l1-4.2A4 4 0 0 1 7 6Z"/></svg>
+                </button>
+                <button id="lanButton" class="tip" type="button" data-popup-target="lan" data-tip="LAN widgets" aria-label="Open LAN widgets">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                </button>
+                <button id="settingsButton" class="tip" type="button" data-popup-target="settings" data-tip="Settings" aria-label="Open settings">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9Z"/></svg>
                 </button>
                 <button id="muteButton" class="tip" type="button" data-tip="Mute or unmute audio" aria-label="Muted">
-                  <span class="glyph" aria-hidden="true">&#x1F507;</span>
+                  <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg></span>
                 </button>
-                <span class="transport-sep" aria-hidden="true"></span>
-                <button id="saveButton" class="tip" type="button" data-tip="Save state to the selected slot" aria-label="Save state" disabled>
-                  <span class="glyph" aria-hidden="true">&#x1F4BE;</span>
-                  <span class="btn-text">Save state</span>
-                </button>
-                <button id="loadButton" class="tip" type="button" data-tip="Load state from the selected slot" aria-label="Load state" disabled>
-                  <span class="glyph" aria-hidden="true">&#x21BA;</span>
-                  <span class="btn-text">Load state</span>
-                </button>
-                <button id="dlStateButton" class="tip" type="button" data-tip="Download the current save state" aria-label="Download state" disabled>
-                  <span class="glyph" aria-hidden="true">&#x2B07;</span>
-                </button>
-                <label class="file-button tip" data-tip="Upload a save state file" aria-label="Upload state">
-                  <span class="glyph" aria-hidden="true">&#x2B06;</span>
-                  <input id="ulStateInput" type="file" accept=".sav" disabled>
+                <label class="volume-dial tip" data-tip="Volume">
+                  <input id="volumeDial" type="range" min="0" max="100" value="100" aria-label="Volume" orient="vertical">
+                  <span class="dial-face" aria-hidden="true"><i></i></span>
                 </label>
+                <button id="fullscreenButton" class="tip" type="button" title="Fullscreen" aria-label="Fullscreen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+                </button>
+                </div>
               </div>
-                            <label class="aspect-select tip" data-tip="Screen aspect ratio">
-                <span class="sr-only">Aspect ratio</span>
-                <select id="aspectSelect">
-                  <option value="4:3">4:3</option>
-                  <option value="16:9">16:9</option>
-                </select>
-              </label>
-              <span class="volume-dial tip" data-tip="Volume">
-                            <input id="volumeDial" type="range" min="0" max="100" value="100"
-                            aria-label="Volume" orient="vertical">
-                            <span class="dial-face" aria-hidden="true"><i></i></span>
-                            </span>
-                            </div>
-                            </div>
+            </div>
 
               <div class="touch-controls" id="touch-controls" role="group" aria-label="On-screen controls" hidden>
                 <div class="touch-half touch-left">
@@ -170,13 +127,22 @@
               </div>
                             </section>
 
-                            <aside class="control-panel" id="controlPanel" aria-label="Emulator controls">
+                            <div class="widget-popup-backdrop" id="widgetPopupBackdrop" hidden></div>
+                            <aside class="control-panel" id="controlPanel" aria-label="Emulator widgets" role="dialog" aria-modal="false">
+                            <div class="widget-popup-heading">
+                              <span class="widget-popup-label" id="widgetPopupLabel"></span>
+                              <button type="button" id="widgetPopupClose" aria-label="Close pop-up">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+                              </button>
+                            </div>
                             <div class="controls-panel" id="widget-grid">
                             <section class="panel-block game-block card" data-widget="game">
                             <h2>Game</h2>
 <span id="gameSize">No file</span>
                             <p class="game-title" id="gameTitle">No game loaded</p>
                             <p class="muted" id="mountNote">Dolphin WASM core</p>
+                            <input id="romInput" type="file" accept=".iso,.gcm,.rvz,.wbfs,.wad,.dol,.elf" hidden>
+                            <button id="openDiscPicker" type="button">Choose disc image</button>
                             </section>
 
                             <section class="panel-block card save-state-panel" data-widget="savestates" id="saveStatePanel">
@@ -184,10 +150,13 @@
                             <p class="save-state-status muted" data-save-status role="status" aria-live="polite">Open a game, then save your progress to a slot.</p>
                             <ol class="save-slot-list" data-save-slots aria-label="Save slots"></ol>
                             <div class="save-state-files">
+                            <button id="loadButton" type="button" disabled>Load selected state</button>
+                            <button id="dlStateButton" type="button" disabled>Download selected state</button>
                             <button type="button" data-save-download disabled>Download .sav</button>
                             <button type="button" data-save-upload disabled>Upload .sav</button>
                             </div>
-                            <p class="muted save-state-note">Save stores your current progress; saving again replaces that slot. To continue later, open the same game and choose Load. Slots stay in this browser for the same emulator build. Download .sav for a backup. The Save state / Load state buttons use the selected slot, including in fullscreen.</p>
+                            <input id="ulStateInput" type="file" accept=".sav" hidden>
+                            <p class="muted save-state-note">Save stores your current progress; saving again replaces that slot. To continue later, open the same game and choose Load. Slots stay in this browser for the same emulator build. Download .sav for a backup.</p>
                             </section>
 
                             <section class="panel-block card" data-widget="lanplay" id="lanPlay">
@@ -295,6 +264,14 @@
                               </select>
                             </label>
 
+                            <label class="aspect-select">
+                              <span>Aspect ratio</span>
+                              <select id="aspectSelect">
+                                <option value="4:3">4:3</option>
+                                <option value="16:9">16:9</option>
+                              </select>
+                            </label>
+
                             <label>
                               <span>Display upscaling (applies immediately)</span>
                               <select id="displayUpscaling">
@@ -369,9 +346,14 @@
                             <button id="settingsApplyButton" type="submit">Apply restart</button>
                             <button id="settingsPresetButton" type="button" title="Hardware WebGPU with software fallback and automatic JIT startup">Optimal settings</button>
                             <button id="settingsResetButton" type="button">Reset settings</button>
+                            <button id="resetAllButton" type="button">Reset settings &amp; layout</button>
+                            </div>
+                            <div class="settings-actions settings-utilities">
+                            <button class="icon-button" id="overlayToggle" type="button" title="Toggle FPS overlay" aria-pressed="true">FPS</button>
+                            <button class="icon-button" id="debugToggle" type="button" title="Toggle diagnostics" aria-expanded="false" aria-controls="debugPanel">Diagnostics</button>
                             </div>
                             <p class="muted" id="settingsSaveStatus" role="status">Settings save in this browser. Use Apply restart to activate emulator changes. Display, input and layout changes apply immediately.</p>
-                            <p class="muted">Reset settings restores preferences and restarts the emulator. Cached games and save states are kept. Reset the layout from the ☰ menu.</p>
+                            <p class="muted">Resetting settings restarts the emulator. Cached games and save states are kept.</p>
                             </form>
 
                             <section class="panel-block card" data-widget="input">
