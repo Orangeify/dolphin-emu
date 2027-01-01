@@ -36,8 +36,10 @@ import {
 } from "./wgpu-replay-diagnostics.js";
 
 const elements = {
-  panelToggle: document.querySelector("#panelToggle"),
   controlPanel: document.querySelector("#controlPanel"),
+  widgetPopupBackdrop: document.querySelector("#widgetPopupBackdrop"),
+  widgetPopupClose: document.querySelector("#widgetPopupClose"),
+  widgetPopupLabel: document.querySelector("#widgetPopupLabel"),
   volumeDial: document.querySelector("#volumeDial"),
   aspectSelect: document.querySelector("#aspectSelect"),
   autoProfile: document.querySelector("#settingAutoProfile"),
@@ -279,11 +281,11 @@ window.__loadStateFileFs = async (fsPath) => {
 renderControlGrid();
 wireSettings();
 wireDiagnostics();
-wirePanelToggle();
 wireVolumeDial();
 wireAspectSelect();
 wireUpscaling();
 wireScreenFit();
+wireToolbarHoverZone();
 wireFileMounting();
 const saveStates = wireSaveStatePanel({
   root: document.querySelector("#saveStatePanel"),
@@ -313,6 +315,7 @@ wireLanWidgets({ host, getCanvas: () => elements.screen, allowedControls: CONTRO
   loadSave: file => saveStates.upload(file)
 });
 wireTransport();
+wireWidgetPopups();
 document.querySelector("#nunchukConnected").addEventListener("change", () => syncInput("Nunchuk"));
 wireKeyboard();
 wireTouchControls();
@@ -430,6 +433,8 @@ function setMode(message) {
 }
 
 function wireTransport() {
+  document.querySelector("#openDiscPicker").addEventListener("click", () => elements.romInput.click());
+
   elements.runButton.addEventListener("click", () => {
     if (lastFrameInfo?.running) {
       host.pause();
@@ -482,6 +487,91 @@ function wireTransport() {
         elements.dropZone.classList.add("is-pseudo-fullscreen");
       }
       window.__touchControls?.update();
+    }
+  });
+}
+
+function wireWidgetPopups() {
+  const panel = elements.controlPanel;
+  const backdrop = elements.widgetPopupBackdrop;
+  const popupLabels = {
+    "open-disc": "Open disc",
+    "save-states": "Save states",
+    input: "Input settings",
+    lan: "LAN",
+    settings: "Settings"
+  };
+  const focusTargets = {
+    "open-disc": "#openDiscPicker",
+    "save-states": "#saveStatePanel button:not(:disabled)",
+    input: "#nunchukConnected",
+    lan: "#lanServerUrl",
+    settings: "#aspectSelect"
+  };
+  let returnFocus = null;
+
+  const close = () => {
+    if (!panel.classList.contains("popup-open")) return;
+    panel.classList.remove("popup-open");
+    delete panel.dataset.popup;
+    panel.setAttribute("aria-modal", "false");
+    panel.removeAttribute("aria-label");
+    backdrop.hidden = true;
+    document.body.classList.remove("widget-popup-open");
+    document.querySelectorAll("[data-popup-target][aria-expanded=true]")
+      .forEach(button => button.setAttribute("aria-expanded", "false"));
+    returnFocus?.focus({ preventScroll: true });
+    returnFocus = null;
+  };
+
+  const open = (name, trigger) => {
+    if (!popupLabels[name]) return;
+    if (panel.classList.contains("popup-open") && panel.dataset.popup === name) {
+      close();
+      return;
+    }
+    returnFocus = trigger;
+    panel.dataset.popup = name;
+    panel.classList.add("popup-open");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-label", popupLabels[name]);
+    elements.widgetPopupLabel.textContent = popupLabels[name];
+    backdrop.hidden = false;
+    document.body.classList.add("widget-popup-open");
+    document.querySelectorAll("[data-popup-target]")
+      .forEach(button => button.setAttribute("aria-expanded", String(button === trigger)));
+    requestAnimationFrame(() => {
+      (panel.querySelector(focusTargets[name]) || elements.widgetPopupClose).focus({ preventScroll: true });
+    });
+  };
+
+  document.querySelectorAll("[data-popup-target]").forEach(button => {
+    button.setAttribute("aria-controls", "controlPanel");
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => open(button.dataset.popupTarget, button));
+  });
+  elements.widgetPopupClose.addEventListener("click", close);
+  backdrop.addEventListener("click", close);
+  document.addEventListener("keydown", event => {
+    if (!panel.classList.contains("popup-open")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...panel.querySelectorAll(
+      'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
 }
@@ -665,8 +755,16 @@ const GLYPH = {
 function setTransportGlyph(button, glyph, label, tip) {
   if (!button) return;
   const span = button.querySelector(".glyph");
-  const target = span || button;
-  if (target.textContent !== glyph) target.textContent = glyph;
+  const icon = {
+    [GLYPH.pause]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/></svg>',
+    [GLYPH.play]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 14 8-14 8z"/></svg>',
+    [GLYPH.muted]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m17 9 5 6m0-6-5 6"/></svg>',
+    [GLYPH.sound]: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>'
+  }[glyph];
+  if (span && icon && span.dataset.glyph !== glyph) {
+    span.innerHTML = icon;
+    span.dataset.glyph = glyph;
+  }
   if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
   if (tip && button.getAttribute("data-tip") !== tip) button.setAttribute("data-tip", tip);
 }
@@ -677,28 +775,6 @@ function setTransportGlyph(button, glyph, label, tip) {
 //
 // localStorage can throw (private windows, blocked site data) and must never
 // stop the page loading, hence the guards at both ends.
-function wirePanelToggle() {
-  const toggle = elements.panelToggle;
-  const panel = elements.controlPanel;
-  if (!toggle || !panel) return;
-  // Widget visibility now lives in the Azahar layout menu.
-  if (document.querySelector("#widget-grid")) { panel.hidden = false; document.body.classList.remove("panel-hidden"); return; }
-  const apply = (open) => {
-    panel.hidden = !open;
-    document.body.classList.toggle("panel-hidden", !open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Hide side panel" : "Show side panel");
-    toggle.classList.toggle("active", open);
-  };
-  let open = true;
-  try { open = localStorage.getItem("wasmDolphinPanelOpen") !== "0"; } catch {}
-  apply(open);
-  toggle.addEventListener("click", () => {
-    open = !open;
-    apply(open);
-    try { localStorage.setItem("wasmDolphinPanelOpen", open ? "1" : "0"); } catch {}
-  });
-}
 
 // The dial is a range input under a drawn face: real keyboard and screen-reader
 // behaviour for free, with the knob rotation driven off its value.
@@ -793,6 +869,23 @@ function wireScreenFit() {
   document.addEventListener("fullscreenchange", measure);
   // The panel toggle and aspect changes both reflow the console.
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(measure)).observe(set);
+}
+
+function wireToolbarHoverZone() {
+  let pointerY = -1;
+  const update = () => {
+    document.body.classList.toggle("toolbar-hover-zone", pointerY >= window.innerHeight * 0.75);
+  };
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse") return;
+    pointerY = event.clientY;
+    update();
+  }, { passive: true });
+  window.addEventListener("pointerleave", () => {
+    pointerY = -1;
+    update();
+  });
+  window.addEventListener("resize", update, { passive: true });
 }
 
 function wireFileMounting() {
