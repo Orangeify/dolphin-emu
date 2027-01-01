@@ -468,7 +468,7 @@ try {
   await page.locator('#libraryReadyList button').click(); // Re-queries if the list re-renders.
   await page.waitForFunction(()=>window.__host?.game?.coreBoot?.accepted,{timeout:60000});
   assert.equal(await page.evaluate(()=>window.__audio.muted),true,'saved mute must survive booting a game');
-  await page.click('#btn-layout-menu');
+  await page.click('#settingsButton');
   await Promise.all([page.waitForNavigation(),page.click('#resetAllButton')]);
   await page.waitForFunction(()=>window.DolphinLayout && document.querySelector('#libraryReadyList button')?.disabled===false,{timeout:60000});
   await page.locator('#libraryReadyList button').click(); // Re-queries if the list re-renders.

@@ -96,14 +96,26 @@ try {
   });
   assert.equal(conditionalScript.status, 200, 'isolation worker must retrieve a full response on reload');
   assert.equal(conditionalScript.body, 'globalThis.__conditionalBootstrap = true;');
-  // Azahar widget controls persist and can restore hidden cards.
+  // Bottom-bar icons open the corresponding widget pop-ups.
   await page.waitForFunction(()=>window.DolphinLayout);
-  await page.click('[data-widget="game"] .widget-tool-collapse');
-  assert.equal(await page.$eval('[data-widget="game"]',el=>el.classList.contains('is-collapsed')),true);
-  await page.click('#btn-layout-menu');
-  await page.click('#btn-layout-reset');
-  assert.equal(await page.$eval('[data-widget="game"]',el=>el.classList.contains('is-collapsed')),false);
-  await page.click('#btn-layout-menu-close');
+  for (const [button, popup, widgets] of [
+    ['#openDiscButton', 'open-disc', ['game', 'library']],
+    ['#saveStatesButton', 'save-states', ['savestates']],
+    ['#inputSettingsButton', 'input', ['input']],
+    ['#lanButton', 'lan', ['lanplay', 'lansaves']],
+    ['#settingsButton', 'settings', ['settings']]
+  ]) {
+    await page.click(button);
+    assert.equal(await page.$eval('#controlPanel',el=>el.dataset.popup),popup);
+    for (const widget of widgets) {
+      assert.equal(await page.$eval(`[data-widget="${widget}"]`,el=>getComputedStyle(el).display !== 'none'),true,`${widget} should appear in its pop-up`);
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.$eval('#controlPanel',el=>el.classList.contains('popup-open')),false);
+  }
+  await page.click('#settingsButton');
+  assert.equal(await page.$eval('#aspectSelect',el=>el.closest('#settingsForm') !== null),true,'aspect ratio belongs to Settings');
+  await page.keyboard.press('Escape');
   // Exercise actual DOM events and capture the state sent to the emulator host.
   await page.evaluate(() => {
     const original = window.__host.setInputState.bind(window.__host);
@@ -114,10 +126,13 @@ try {
   await page.keyboard.up('x');
   await page.waitForFunction(() => (window.__lastInput.mask & 1) === 0);
   assert.equal(await page.evaluate(() => window.__lastInput.mask & 1), 0);
+  await page.click('#openDiscButton');
   await page.focus('#librarySearch');
   await page.keyboard.type('x');
   assert.equal(await page.evaluate(() => window.__lastInput.mask & 1), 0, 'typing must not press A');
   await page.$eval('#librarySearch', el => { el.value = ''; el.dispatchEvent(new Event('input')); el.blur(); });
+  await page.keyboard.press('Escape');
+  await page.click('#inputSettingsButton');
   await page.$eval('.input-settings', el => el.open = true);
   await page.locator('[data-binding="A"]').click();
   await page.keyboard.press('u');
@@ -127,6 +142,7 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   assert.equal(await page.evaluate(() => window.__lastInput.mask), 0, 'blur releases held controls');
   await page.keyboard.up('u');
+  await page.keyboard.press('Escape');
   await page.select('#mouseMode', 'stick');
   const inputCanvas = await page.$('#screen');
   await inputCanvas.scrollIntoView();
@@ -190,6 +206,7 @@ try {
   await page.evaluate(()=>{ FileSystemFileHandle.prototype.createWritable=window.__originalCreateWritable; });
   await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=2`, {waitUntil:'networkidle0'});
   await page.waitForFunction(() => document.querySelector('.library-section')?.dataset.ready === 'true');
+  await page.click('#openDiscButton');
   await page.select('#librarySource','local');
   await page.waitForFunction(() => document.querySelector('#libraryCount')?.textContent === '(1)');
   await page.type('#librarySearch','no-match');
@@ -205,6 +222,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#libraryCount').textContent === '(0)');
   await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=3`);
   await page.waitForFunction(() => document.querySelector('.library-section')?.dataset.ready === 'true');
+  await page.click('#openDiscButton');
   await page.select('#librarySource','local');
   await page.waitForFunction(() => document.querySelector('#libraryCount')?.textContent === '(0)');
 
@@ -248,6 +266,7 @@ try {
   assert.deepEqual(savedFile, bytes, 'Save file must download the cached image to the device');
   await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=4`);
   await page.waitForFunction(() => document.querySelector('#libraryReadyCount')?.textContent === '(1)');
+  await page.click('#openDiscButton');
   await page.setOfflineMode(true);
   await page.locator('#libraryReadyList button').click();
   await page.waitForFunction(() => document.querySelector('#libraryStatus').textContent.includes('from the local cache'), {timeout:60000});
@@ -262,18 +281,13 @@ try {
   assert.equal(imageRequests,4,'Play on an uncached archive row must download, cache and mount it');
 
   // All preferences restore on a new visit before constructing the core.
+  await page.keyboard.press('Escape');
   for (const [id,value] of [['settingSpeed','0.75'],['settingPresenter','2d'],['displayUpscaling','smooth'],['aspectSelect','16:9'],['mouseMode','off'],['controllerSelect','off'],['touchMode','on'],['librarySource','local'],['libraryRegion','USA'],['librarySort','size'],['libraryPageSize','50']]) await page.select(`#${id}`,value);
   for (const id of ['settingWasmJit','settingAutoProfile','nunchukConnected']) await page.$eval(`#${id}`,control=>control.click());
   for (const [id,value] of [['volumeDial','37'],['controllerDeadzone','0.32'],['touchSize','125'],['touchOpacity','65'],['librarySearch','Remote']]) await page.$eval(`#${id}`,(control,value)=>{control.value=value;control.dispatchEvent(new Event('input',{bubbles:true}));},value);
+  await page.click('#settingsButton');
   await page.click('#overlayToggle');
-  await page.$eval('[data-widget="game"] .widget-tool-collapse',button=>button.click());
-  await page.$eval('[data-widget="savestates"] .widget-tool-hide',button=>button.click());
-  await page.click('#btn-layout-menu');
-  for (const [id,value] of [['layout-widget-width','360'],['layout-gap','20']]) await page.$eval(`#${id}`,(control,value)=>{control.value=value;control.dispatchEvent(new Event('input'));},value);
-  await page.click('#layout-beside-screen');
-  await page.select('[data-widget-id="input"] select','2');
-  await page.$eval('[data-widget-id="library"] button',button=>button.click());
-  await page.click('#btn-layout-menu-close');
+  await page.keyboard.press('Escape');
   const savedPreferences=await preferences();
   const savedLayout=await page.evaluate(()=>window.DolphinLayout.getState());
   await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?preferences=1`);
@@ -294,7 +308,7 @@ try {
   assert.equal(await page.$eval('#libraryReadyCount',node=>node.textContent),'(1)','reset must keep cached game files');
   assert.equal(new URL(page.url()).search,'','reset must also remove URL overrides');
   await page.select('#mouseMode','off');
-  await page.click('#btn-layout-menu');
+  await page.click('#settingsButton');
   await Promise.all([page.waitForNavigation(),page.click('#resetAllButton')]);
   await page.waitForFunction(()=>window.DolphinLayout && document.querySelector('.library-section')?.dataset.ready==='true',{timeout:60000});
   assert.deepEqual(await preferences(),defaultPreferences);

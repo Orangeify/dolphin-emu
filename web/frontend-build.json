@@ -19,8 +19,8 @@
     },
     {
       "path": "index.html",
-      "size": 35098,
-      "sha256": "d28423eedab64c35939901c97bdb271317453b16efc939eb289a8772d29dc346"
+      "size": 35509,
+      "sha256": "e1469350f95d51cd90350fe1b9f985579ac38d61389696fee83eba7e4fb2e154"
     },
     {
       "path": "progress/mario-galaxy-2.json",
@@ -29,13 +29,13 @@
     },
     {
       "path": "src/app.js",
-      "size": 67623,
-      "sha256": "9d3efdef006ab8e44baa4b93e240b71da7aefeb52cc3c30c51f5f9a36b853b9a"
+      "size": 71204,
+      "sha256": "2976ce7e5b9e6c8aacefcf65589f1cf628c289022146a6be05ee55822f6841ef"
     },
     {
       "path": "src/azahar-theme.css",
-      "size": 29512,
-      "sha256": "b274f6b5d3e438f2a003fbaf3ac01775047fa7d9fb0878f11caf7ae7bb2f79ae"
+      "size": 38124,
+      "sha256": "e947d199e36ead445e1d6c57e3b4f5cbd6339d05588a8baa95dfa6f9a90bba2d"
     },
     {
       "path": "src/boot-progress.js",
